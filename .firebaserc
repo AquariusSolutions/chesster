@@ -1,5 +1,22 @@
 {
   "projects": {
-    "default": "chess-solutions-f8a5b"
+    "default": "chess-solutions-f8a5b",
+    "aquarius": "aquariussolutionssrl"
+  },
+  "targets": {
+    "chess-solutions-f8a5b": {
+      "hosting": {
+        "chesster": [
+          "chess-solutions-f8a5b"
+        ]
+      }
+    },
+    "aquariussolutionssrl": {
+      "hosting": {
+        "chesster": [
+          "chesster-aquarius"
+        ]
+      }
+    }
   }
 }

@@ -9,6 +9,7 @@
     ]
   },
   "hosting": {
+    "target": "chesster",
     "public": "dist",
     "ignore": [
       "firebase.json",
