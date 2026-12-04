@@ -14,11 +14,13 @@ import { Field, PrimaryButton } from "@/components/auth-ui";
 import { ACCENT, Segmented } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import { UsernameEditor } from "@/components/username-editor";
 import {
   BOARD_THEME_OPTIONS,
   BOARD_THEMES,
 } from "@/constants/board-themes";
-import { Spacing } from "@/constants/theme";
+import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { useProfile } from "@/hooks/use-online";
 import {
   avatarRemoveRequested,
   avatarUpdateRequested,
@@ -58,6 +60,7 @@ export default function ProfileScreen() {
   const themePreference = useAppSelector((s) => s.settings.themePreference);
 
   const [reauthPassword, setReauthPassword] = useState("");
+  const [editingName, setEditingName] = useState(false);
 
   // Surface errors that aren't already shown inline in the re-auth modal —
   // notably a profile photo rejected by NSFW moderation.
@@ -69,6 +72,7 @@ export default function ProfileScreen() {
   }, [errorText, reauthNeeded, dispatch]);
 
   const isGuest = !user || user.isAnonymous;
+  const profile = useProfile(isGuest ? undefined : user?.uid);
   const name =
     user?.displayName ||
     (user?.isAnonymous ? "Guest" : user?.email) ||
@@ -200,6 +204,37 @@ export default function ProfileScreen() {
           <ThemedText type="smallBold" themeColor="textSecondary">
             ACCOUNT
           </ThemedText>
+          <ThemedView type="backgroundElement" style={styles.usernameCard}>
+            <View style={styles.usernameRow}>
+              <View style={styles.flex}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Username
+                </ThemedText>
+                <ThemedText type="smallBold">
+                  {profile === undefined
+                    ? "…"
+                    : profile.username
+                      ? `@${profile.username}`
+                      : "Not set — pick one to play online"}
+                </ThemedText>
+              </View>
+              <Pressable
+                onPress={() => setEditingName((v) => !v)}
+                disabled={profile === undefined}
+                style={({ pressed }) => [styles.changeButton, pressed && styles.dim]}
+              >
+                <ThemedText type="smallBold" style={{ color: OnPrimary }}>
+                  {editingName ? "Close" : profile?.username ? "Change" : "Set"}
+                </ThemedText>
+              </Pressable>
+            </View>
+            {editingName && profile ? (
+              <UsernameEditor
+                current={profile.username}
+                onDone={() => setEditingName(false)}
+              />
+            ) : null}
+          </ThemedView>
           <Pressable
             onPress={() => dispatch(signOutRequested())}
             style={({ pressed }) => [styles.signOutButton, pressed && styles.dim]}
@@ -275,6 +310,25 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  usernameCard: {
+    padding: Spacing.three,
+    borderRadius: Spacing.two,
+    gap: Spacing.three,
+  },
+  usernameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.three,
+  },
+  flex: {
+    flex: 1,
+  },
+  changeButton: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: Spacing.two,
+    backgroundColor: Primary,
+  },
   container: {
     flex: 1,
   },

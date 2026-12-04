@@ -3,6 +3,7 @@ import * as functions from "firebase-functions/v1";
 import vision from "@google-cloud/vision";
 
 import { cleanUpOnlineData } from "./online";
+import { cleanUpScores } from "./scoreboard";
 
 admin.initializeApp();
 
@@ -21,6 +22,7 @@ export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
   await admin.database().ref(`users/${uid}`).remove();
   // Public profile, username and any queue entry live outside users/{uid}.
   await cleanUpOnlineData(uid);
+  await cleanUpScores(uid);
 
   // Remove the avatar if one was uploaded.
   try {
@@ -124,3 +126,5 @@ export {
   resign,
   setUsername,
 } from "./online";
+
+export { scoreFinishedGame } from "./scoreboard";

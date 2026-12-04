@@ -30,6 +30,7 @@ import {
   PlayedMove,
   replayMoves,
 } from "./chess";
+import { awardPoints, onlinePoints, renameOnScoreboard } from "./scoreboard";
 
 const db = () => admin.database();
 
@@ -241,6 +242,7 @@ export const setUsername = onCall(async (request) => {
     updates[`usernames/${previous.toLowerCase()}`] = null;
   }
   await db().ref().update(updates);
+  if (previous !== username) await renameOnScoreboard(c.uid, username);
   return { username };
 });
 
@@ -532,6 +534,18 @@ async function finish(match: MatchRecord, actor: string) {
     updates[`profiles/${black}/rating`] = elo(pb.rating, pw.rating, 1 - scoreW);
   }
   await db().ref().update(updates);
+
+  const finishedAt = match.finishedAt ?? Date.now();
+  await Promise.all(
+    ([
+      [white, "w"],
+      [black, "b"],
+    ] as const).map(([uid, color]) =>
+      awardPoints(uid, match.id, onlinePoints(match.winner, color), finishedAt).catch((e) =>
+        logger.error(`Could not score match ${match.id} for ${uid}`, e),
+      ),
+    ),
+  );
 
   const notify = actor === white ? black : white;
   const notifyColor: PieceColor = notify === white ? "w" : "b";

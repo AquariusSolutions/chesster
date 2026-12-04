@@ -46,6 +46,10 @@ export default function AppLayout() {
         }}
       />
       <Drawer.Screen
+        name="scoreboard"
+        options={{ title: "Scoreboard", headerShown: true }}
+      />
+      <Drawer.Screen
         name="history"
         options={{ title: "History", headerShown: true }}
       />

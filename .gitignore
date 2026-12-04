@@ -55,3 +55,4 @@ example
 
 # Copied from src/lib/chess.ts at build time (see functions/package.json)
 functions/src/chess.ts
+functions/src/periods.ts

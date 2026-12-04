@@ -6,7 +6,7 @@
   },
   "main": "lib/index.js",
   "scripts": {
-    "prebuild": "cp ../src/lib/chess.ts src/chess.ts",
+    "prebuild": "cp ../src/lib/chess.ts ../src/lib/periods.ts src/",
     "build": "tsc",
     "deploy": "firebase deploy --only functions"
   },

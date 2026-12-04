@@ -10,6 +10,7 @@ import {
 
 import { Field, PrimaryButton, SecondaryButton } from "@/components/auth-ui";
 import { ThemedText } from "@/components/themed-text";
+import { UsernameEditor } from "@/components/username-editor";
 import { ThemedView } from "@/components/themed-view";
 import { OnPrimary, Primary, Spacing } from "@/constants/theme";
 import { useInbox, useLobby, useProfile } from "@/hooks/use-online";
@@ -29,7 +30,6 @@ import {
   onlineErrorMessage,
   Profile,
   searchPlayers,
-  setUsername,
   subscribeMatchFound,
 } from "@/lib/online";
 import { shareLink } from "@/lib/share";
@@ -51,6 +51,7 @@ export default function OnlineScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [editingName, setEditingName] = useState(false);
 
   useRegisterPush(uid);
 
@@ -95,15 +96,35 @@ export default function OnlineScreen() {
           <Card>
             <ActivityIndicator />
           </Card>
-        ) : profile.username ? (
+        ) : profile.username && !editingName ? (
           <Card>
-            <ThemedText type="smallBold">@{profile.username}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Rating {profile.rating}
-            </ThemedText>
+            <View style={styles.cardRow}>
+              <View style={styles.flex}>
+                <ThemedText type="smallBold">@{profile.username}</ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Rating {profile.rating}
+                </ThemedText>
+              </View>
+              <SmallButton label="Change" onPress={() => setEditingName(true)} />
+            </View>
           </Card>
         ) : (
-          <UsernameCard onError={setError} />
+          <Card>
+            <ThemedText type="smallBold">
+              {profile.username ? "Change your username" : "Pick a username"}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              Other players find and challenge you by it.
+            </ThemedText>
+            <UsernameEditor
+              current={profile.username}
+              onDone={(name) => {
+                setEditingName(false);
+                setNotice(`You're now @${name}.`);
+              }}
+              onCancel={profile.username ? () => setEditingName(false) : undefined}
+            />
+          </Card>
         )}
 
         {error ? <Message text={error} tone="error" /> : null}
@@ -118,6 +139,10 @@ export default function OnlineScreen() {
             onPress={inviteByLink}
             disabled={busy !== null}
           />
+        </Section>
+
+        <Section title="Have an invite code?">
+          <JoinByCode />
         </Section>
 
         {!isGuest && profile?.username ? (
@@ -189,39 +214,32 @@ export default function OnlineScreen() {
   );
 }
 
-function UsernameCard({ onError }: { onError: (e: string) => void }) {
-  const [name, setName] = useState("");
-  const [saving, setSaving] = useState(false);
+/** Open an invite by its code — for friends who installed the app from the link. */
+function JoinByCode() {
+  const [code, setCode] = useState("");
+  const clean = code.replace(/[^a-z0-9]/gi, "").toUpperCase();
   return (
-    <Card>
-      <ThemedText type="smallBold">Pick a username</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        Other players find and challenge you by it.
-      </ThemedText>
-      <Field
-        label="Username"
-        value={name}
-        onChangeText={setName}
-        autoCapitalize="none"
-        autoCorrect={false}
-        placeholder="e.g. knight_rider"
-      />
-      <PrimaryButton
-        label="Save"
-        loading={saving}
-        disabled={name.trim().length < 3}
-        onPress={async () => {
-          setSaving(true);
-          try {
-            await setUsername({ username: name.trim() });
-          } catch (e) {
-            onError(onlineErrorMessage(e));
-          } finally {
-            setSaving(false);
-          }
+    <View style={[styles.cardRow, styles.joinRow]}>
+      <View style={styles.flex}>
+        <Field
+          label="Invite code"
+          value={code}
+          onChangeText={setCode}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          placeholder="e.g. K7QX2M"
+          maxLength={8}
+        />
+      </View>
+      <SmallButton
+        label="Join"
+        disabled={clean.length !== 6}
+        onPress={() => {
+          setCode("");
+          router.push({ pathname: "/invite/[code]", params: { code: clean } });
         }}
       />
-    </Card>
+    </View>
   );
 }
 
@@ -543,6 +561,14 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  joinRow: {
+    alignItems: "flex-end",
+  },
+  cardRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.three,
   },
   turnDot: {
     width: 8,

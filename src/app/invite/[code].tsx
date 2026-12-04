@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet } from "react-native";
 
 import { PrimaryButton, SecondaryButton } from "@/components/auth-ui";
+import { GetAppBanner } from "@/components/get-app-banner";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Spacing } from "@/constants/theme";
@@ -38,15 +39,15 @@ export default function InviteScreen() {
 
   if (!uid || invite === undefined) {
     return (
-      <ThemedView style={styles.center}>
+      <Shell code={code}>
         <ActivityIndicator />
-      </ThemedView>
+      </Shell>
     );
   }
 
   if (!invite) {
     return (
-      <ThemedView style={styles.center}>
+      <Shell code={code}>
         <ThemedText type="subtitle" style={styles.title}>
           Invite not found
         </ThemedText>
@@ -54,13 +55,13 @@ export default function InviteScreen() {
           This invite has expired or was already used. Ask your friend for a new link.
         </ThemedText>
         <SecondaryButton label="Play online" onPress={() => router.replace("/online")} />
-      </ThemedView>
+      </Shell>
     );
   }
 
   if (invite.from === uid) {
     return (
-      <ThemedView style={styles.center}>
+      <Shell code={code}>
         <ThemedText type="subtitle" style={styles.title}>
           This is your invite
         </ThemedText>
@@ -68,13 +69,13 @@ export default function InviteScreen() {
           Send the link to a friend — the game starts when they open it.
         </ThemedText>
         <PrimaryButton label="Go to the game" onPress={() => openGame(invite.matchId)} />
-      </ThemedView>
+      </Shell>
     );
   }
 
   const yourColor = invite.hostColor === "w" ? "Black" : "White";
   return (
-    <ThemedView style={styles.center}>
+    <Shell code={code}>
       <ThemedText type="subtitle" style={styles.title}>
         {invite.fromName} challenged you
       </ThemedText>
@@ -103,6 +104,16 @@ export default function InviteScreen() {
         }}
       />
       <SecondaryButton label="Not now" onPress={() => router.replace("/")} />
+    </Shell>
+  );
+}
+
+/** Page frame; on the web it also offers the app (open it, or install it). */
+function Shell({ code, children }: { code?: string; children: React.ReactNode }) {
+  return (
+    <ThemedView style={styles.center}>
+      {code ? <GetAppBanner code={code.toUpperCase()} /> : null}
+      {children}
     </ThemedView>
   );
 }

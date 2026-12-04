@@ -34,6 +34,21 @@
     "profiles": {
       ".read": "auth != null",
       ".write": false
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      ".write": false,
+      "$period": {
+        "$bucket": {
+          ".indexOn": [
+            "score"
+          ]
+        }
+      }
+    },
+    "scoreAwards": {
+      ".read": false,
+      ".write": false
     }
   }
 }
