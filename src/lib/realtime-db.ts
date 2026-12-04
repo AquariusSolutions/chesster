@@ -5,6 +5,7 @@
  *   users/{uid}/settings      — preferences
  *   users/{uid}/games/{id}    — every game, finished or not
  *   users/{uid}/currentGameId — which of those is being played right now
+ *   users/{uid}/analyses/{id} — cached engine review of a game
  *
  * Games are stored as a replayable move list rather than board snapshots, so an
  * unfinished one can be picked up again later or on another device. Keeping
@@ -26,6 +27,7 @@ import {
 } from '@react-native-firebase/database';
 
 import { Move, PieceColor, PlayedMove } from '@/lib/chess';
+import type { GameAnalysis } from '@/lib/review';
 import { SettingsSliceState } from '@/store/settingsSlice';
 
 /** `SavedGame.result` for a game that is still playable. */
@@ -44,6 +46,10 @@ export interface SavedGame {
   elapsed: number;
   /** Unix ms when the game started; used for ordering. */
   createdAt: number;
+  /** Online games only: who it was against. Absent means vs the computer. */
+  opponent?: { uid: string; name: string };
+  /** Online games only: the winner, or null for a draw (covers resignations). */
+  winner?: PieceColor | null;
 }
 
 /**
@@ -98,7 +104,10 @@ export async function loadGames(uid: string): Promise<SavedGame[]> {
 }
 
 export async function deleteGame(uid: string, id: string) {
-  await remove(userRef(uid, `games/${id}`));
+  await Promise.all([
+    remove(userRef(uid, `games/${id}`)),
+    remove(userRef(uid, `analyses/${id}`)),
+  ]);
 }
 
 export async function saveCurrentGameId(uid: string, id: string) {
@@ -164,4 +173,15 @@ export function waitForAvatarModeration(
       }
     });
   });
+}
+
+// Analyses live beside games rather than inside them, so the (frequent)
+// whole-record game writes during play never clobber a finished review.
+export async function saveAnalysis(uid: string, gameId: string, analysis: GameAnalysis) {
+  await set(userRef(uid, `analyses/${gameId}`), analysis);
+}
+
+export async function loadAnalysis(uid: string, gameId: string): Promise<GameAnalysis | null> {
+  const snap = await get(userRef(uid, `analyses/${gameId}`));
+  return snap.exists() ? (snap.val() as GameAnalysis) : null;
 }

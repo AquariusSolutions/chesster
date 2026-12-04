@@ -3,7 +3,7 @@
     "name": "chesster",
     "slug": "chesster",
     "owner": "aquarius-solutions-srl",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "chesssolutions",
@@ -21,7 +21,21 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "chesster.aquariussolutions.com.do",
+              "pathPrefix": "/invite"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "output": "static",
@@ -62,7 +76,8 @@
               "RNFBApp",
               "RNFBAuth",
               "RNFBDatabase",
-              "RNFBStorage"
+              "RNFBStorage",
+              "RNFBFunctions"
             ]
           }
         }
@@ -73,6 +88,13 @@
         "./plugins/withGooglePlayGames",
         {
           "appId": "182854539214"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#22d3ee"
         }
       ]
     ],

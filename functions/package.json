@@ -2,10 +2,11 @@
   "name": "functions",
   "private": true,
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "scripts": {
+    "prebuild": "cp ../src/lib/chess.ts src/chess.ts",
     "build": "tsc",
     "deploy": "firebase deploy --only functions"
   },

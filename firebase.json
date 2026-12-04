@@ -13,14 +13,37 @@
     "public": "dist",
     "ignore": [
       "firebase.json",
-      "**/.*"
+      "**/.DS_Store"
     ],
     "rewrites": [
+      {
+        "source": "/invite/**",
+        "destination": "/invite/[code].html"
+      },
+      {
+        "source": "/match/**",
+        "destination": "/match/[id].html"
+      },
+      {
+        "source": "/review/**",
+        "destination": "/review/[id].html"
+      },
       {
         "source": "**",
         "destination": "/index.html"
       }
     ],
-    "cleanUrls": true
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    ]
   }
 }

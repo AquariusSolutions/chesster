@@ -26,6 +26,26 @@ export default function AppLayout() {
         }}
       />
       <Drawer.Screen
+        name="online"
+        options={{ title: "Play online", headerShown: true }}
+      />
+      <Drawer.Screen
+        name="match/[id]"
+        options={{
+          title: "Online game",
+          headerShown: true,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
+        name="review/[id]"
+        options={{
+          title: "Game review",
+          headerShown: true,
+          drawerItemStyle: { display: "none" },
+        }}
+      />
+      <Drawer.Screen
         name="history"
         options={{ title: "History", headerShown: true }}
       />

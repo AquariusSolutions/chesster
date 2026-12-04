@@ -93,7 +93,12 @@ export default function HistoryScreen() {
 
   const resume = useCallback(
     (game: SavedGame) => {
-      if (gameOutcome(game) !== "playing") return;
+      // Finished games (and online ones, which resume from the lobby) open
+      // in the review screen instead.
+      if (gameOutcome(game) !== "playing" || game.opponent) {
+        router.push({ pathname: "/review/[id]", params: { id: game.id } });
+        return;
+      }
       dispatch(
         gameRestored({
           id: game.id,
@@ -224,7 +229,7 @@ function GameRow({
         </Pressable>
       )}
     >
-      <Pressable onPress={() => onResume(item)} disabled={!unfinished}>
+      <Pressable onPress={() => onResume(item)}>
         <ThemedView type="backgroundElement" style={styles.row}>
           <View style={[styles.badge, { backgroundColor: o.color }]}>
             <ThemedText style={styles.badgeText}>{o.text}</ThemedText>
@@ -234,8 +239,11 @@ function GameRow({
               {item.moves.length} moves · {minutes}:{seconds}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {date} · vs Computer ({levelLabel(normalizeLevel(item.difficulty))})
-              {unfinished ? " · tap to continue" : ""}
+              {date} ·{" "}
+              {item.opponent
+                ? `vs ${item.opponent.name}`
+                : `vs Computer (${levelLabel(normalizeLevel(item.difficulty))})`}
+              {unfinished ? " · tap to continue" : " · tap to review"}
             </ThemedText>
           </View>
         </ThemedView>

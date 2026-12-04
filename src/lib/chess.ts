@@ -430,3 +430,40 @@ export function moveToSan(state: GameState, move: Move): string {
     move.piece.type.toUpperCase() + disambig + (isCapture ? 'x' : '') + squareName(move.to) + suffix
   );
 }
+
+/** One step of a replayed game: the position after `move`, and how it reads. */
+export interface ReplayStep {
+  state: GameState;
+  /** Move that produced this state; null for the initial position. */
+  move: Move | null;
+  san: string | null;
+}
+
+/**
+ * Rebuild a game from its stored move list, starting at the initial position.
+ * The first step is always the initial position. A move that is not legal in
+ * the position it is applied to ends the replay there, so a stale or corrupt
+ * list yields the prefix that replayed cleanly rather than an exception.
+ */
+export function replayMoves(moves: readonly PlayedMove[]): ReplayStep[] {
+  const steps: ReplayStep[] = [{ state: initialState(), move: null, san: null }];
+  for (const played of moves) {
+    const before = steps[steps.length - 1].state;
+    const move = findLegalMove(before, played);
+    if (!move) break;
+    steps.push({ state: applyMove(before, move), move, san: moveToSan(before, move) });
+  }
+  return steps;
+}
+
+/** The legal move in `state` matching a stored move, or null if none does. */
+export function findLegalMove(state: GameState, played: PlayedMove): Move | null {
+  return (
+    allLegalMoves(state).find(
+      (m) =>
+        m.from === played.from &&
+        m.to === played.to &&
+        (m.promotion ?? null) === (played.promotion ?? null),
+    ) ?? null
+  );
+}

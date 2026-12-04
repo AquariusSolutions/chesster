@@ -1,7 +1,6 @@
 import { createSlice, current, nanoid, PayloadAction } from '@reduxjs/toolkit';
 
 import {
-  allLegalMoves,
   applyMove,
   GameState,
   initialState,
@@ -9,6 +8,7 @@ import {
   moveToSan,
   PieceColor,
   PlayedMove,
+  replayMoves,
 } from '@/lib/chess';
 
 export interface HistoryEntry {
@@ -78,20 +78,9 @@ const gameSlice = createSlice({
       state,
       action: PayloadAction<{ id: string; createdAt: number; moves: PlayedMove[] }>,
     ) {
-      const history = freshHistory();
-      for (const played of action.payload.moves) {
-        const before = history[history.length - 1].state;
-        const move = allLegalMoves(before).find(
-          (m) =>
-            m.from === played.from &&
-            m.to === played.to &&
-            m.promotion === played.promotion,
-        );
-        // A move that no longer fits means the list is stale or corrupt; keep
-        // the prefix that replayed cleanly rather than dropping the game.
-        if (!move) break;
-        history.push({ state: applyMove(before, move), move, san: moveToSan(before, move) });
-      }
+      // A move that no longer fits means the list is stale or corrupt; the
+      // replay keeps the prefix that replayed cleanly rather than dropping it.
+      const history = replayMoves(action.payload.moves);
       state.id = action.payload.id;
       state.createdAt = action.payload.createdAt;
       state.history = history;

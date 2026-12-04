@@ -8,6 +8,32 @@
           ".indexOn": "createdAt"
         }
       }
+    },
+    "matches": {
+      "$matchId": {
+        ".read": "auth != null && (data.child('white').val() === auth.uid || data.child('black').val() === auth.uid || data.child('host').val() === auth.uid)",
+        ".write": false
+      }
+    },
+    "invites": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": false
+      }
+    },
+    "queue": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()"
+      }
+    },
+    "usernames": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "profiles": {
+      ".read": "auth != null",
+      ".write": false
     }
   }
 }

@@ -52,3 +52,6 @@ example
 
 # Firebase CLI cache
 .firebase/
+
+# Copied from src/lib/chess.ts at build time (see functions/package.json)
+functions/src/chess.ts

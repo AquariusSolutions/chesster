@@ -2,6 +2,8 @@ import * as admin from "firebase-admin";
 import * as functions from "firebase-functions/v1";
 import vision from "@google-cloud/vision";
 
+import { cleanUpOnlineData } from "./online";
+
 admin.initializeApp();
 
 /**
@@ -17,6 +19,8 @@ export const onUserDeleted = functions.auth.user().onDelete(async (user) => {
 
   // Removing the subtree takes settings, games and currentMatch with it.
   await admin.database().ref(`users/${uid}`).remove();
+  // Public profile, username and any queue entry live outside users/{uid}.
+  await cleanUpOnlineData(uid);
 
   // Remove the avatar if one was uploaded.
   try {
@@ -109,3 +113,14 @@ export const moderateAvatar = functions.storage
       });
     }
   });
+
+export {
+  acceptInvite,
+  cancelInvite,
+  createInvite,
+  declineInvite,
+  joinQueue,
+  makeMove,
+  resign,
+  setUsername,
+} from "./online";

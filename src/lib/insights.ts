@@ -18,6 +18,11 @@ export type Outcome = 'win' | 'loss' | 'draw' | 'playing';
  */
 export function gameOutcome(game: SavedGame): Outcome {
   if (game.result === UNFINISHED) return 'playing';
+  // Online games carry their winner (resignations aren't visible in the moves).
+  if (game.winner !== undefined) {
+    if (game.winner === null) return 'draw';
+    return game.winner === game.humanColor ? 'win' : 'loss';
+  }
   if (game.result === 'checkmate') {
     const loser = game.moves.length % 2 === 0 ? 'w' : 'b';
     return loser === game.humanColor ? 'loss' : 'win';
@@ -103,7 +108,10 @@ function tierFor(score: number): string {
  * actually plays: winning more, and winning against stronger bots, moves it up.
  */
 export function computeChessIq(games: SavedGame[]): ChessIq {
+  // Chess IQ measures results against the computer's levels; online games
+  // have no level, so they count toward the record but not the IQ.
   const finished = games
+    .filter((game) => !game.opponent)
     .map((game) => ({ game, outcome: gameOutcome(game) }))
     .filter(
       (g): g is { game: SavedGame; outcome: Exclude<Outcome, 'playing'> } =>

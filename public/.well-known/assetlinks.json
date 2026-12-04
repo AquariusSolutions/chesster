@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aquariussolutions.chesster",
+      "sha256_cert_fingerprints": [
+        "24:E5:4D:0C:C1:C4:74:5F:E0:4E:D9:97:DB:64:60:DA:AC:8A:E7:49:51:4E:E3:D4:D1:D1:C5:63:0D:B1:47:35",
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+      ]
+    }
+  }
+]

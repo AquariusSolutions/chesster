@@ -74,6 +74,14 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
           onPress={() => props.navigation.navigate("index")}
         />
         <DrawerItem
+          label="Play online"
+          labelStyle={{ color: theme.text }}
+          icon={({ size }) => (
+            <Ionicons name="people-outline" size={size} color={theme.text} />
+          )}
+          onPress={() => props.navigation.navigate("online")}
+        />
+        <DrawerItem
           label="History"
           labelStyle={{ color: theme.text }}
           icon={({ size }) => (

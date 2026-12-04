@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { ChessBoard } from "@/components/chess-board";
 import { LevelSlider } from "@/components/level-slider";
+import { PromotionPicker } from "@/components/promotion-picker";
 import { ACCENT, Segmented } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -23,7 +24,6 @@ import {
   legalMovesFrom,
   Move,
   PieceColor,
-  PieceType,
 } from "@/lib/chess";
 import {
   commitMove as commitMoveAction,
@@ -44,7 +44,6 @@ import {
   useState,
 } from "react";
 import {
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -55,22 +54,8 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useNavigation } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { DrawerNavigationProp } from "expo-router/drawer";
-
-// Trailing U+FE0E forces monochrome text rendering so the color tint applies
-// (otherwise these render as color emoji and white pieces come out black).
-const VS_TEXT = "\uFE0E";
-const GLYPHS: Record<PieceType, string> = {
-  k: "♚" + VS_TEXT,
-  q: "♛" + VS_TEXT,
-  r: "♜" + VS_TEXT,
-  b: "♝" + VS_TEXT,
-  n: "♞" + VS_TEXT,
-  p: "♟" + VS_TEXT,
-};
-
-const PROMOTION_CHOICES: PieceType[] = ["q", "r", "b", "n"];
 
 function statusText(status: GameStatus, turn: PieceColor): string {
   const other = turn === "w" ? "Black" : "White";
@@ -138,6 +123,7 @@ export default function GameScreen() {
   const navigation =
     useNavigation<DrawerNavigationProp<ReactNavigation.RootParamList>>();
   const history = useAppSelector((s) => s.game.history);
+  const gameId = useAppSelector((s) => s.game.id);
   const animatedMove = useAppSelector((s) => s.game.animatedMove);
   const humanColor = useAppSelector((s) => s.settings.humanColor);
   const difficulty = useAppSelector((s) => s.settings.difficulty);
@@ -240,8 +226,6 @@ export default function GameScreen() {
     newGame();
   };
 
-  const promotionColor = pendingPromotion?.[0]?.piece.color;
-
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={["left", "right", "bottom"]}>
@@ -264,6 +248,16 @@ export default function GameScreen() {
           onSquarePress={onSquarePress}
           onDrop={onDrop}
         />
+        {gameOver ? (
+          <View style={[styles.reviewButton, { width: boardSize }]}>
+            <ActionButton
+              label="Review this game"
+              onPress={() =>
+                router.push({ pathname: "/review/[id]", params: { id: gameId } })
+              }
+            />
+          </View>
+        ) : null}
       </SafeAreaView>
 
       <SettingsSheet
@@ -280,41 +274,11 @@ export default function GameScreen() {
         canUndo={history.length > 1 && !aiToMove && !gameOver}
       />
 
-      <Modal transparent visible={!!pendingPromotion} animationType="fade">
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setPendingPromotion(null)}
-        >
-          <ThemedView type="backgroundElement" style={styles.promotionCard}>
-            <ThemedText type="smallBold">Promote to</ThemedText>
-            <ThemedView style={styles.promotionChoices}>
-              {PROMOTION_CHOICES.map((type) => (
-                <Pressable
-                  key={type}
-                  style={styles.promotionChoice}
-                  onPress={() => {
-                    const move = pendingPromotion?.find(
-                      (m) => m.promotion === type,
-                    );
-                    if (move) commitMove(move, false);
-                  }}
-                >
-                  <Text
-                    style={[
-                      styles.promotionGlyph,
-                      promotionColor === "w"
-                        ? styles.whiteGlyph
-                        : styles.blackGlyph,
-                    ]}
-                  >
-                    {GLYPHS[type]}
-                  </Text>
-                </Pressable>
-              ))}
-            </ThemedView>
-          </ThemedView>
-        </Pressable>
-      </Modal>
+      <PromotionPicker
+        moves={pendingPromotion}
+        onPick={(move) => commitMove(move, false)}
+        onCancel={() => setPendingPromotion(null)}
+      />
     </ThemedView>
   );
 }
@@ -441,15 +405,6 @@ const styles = StyleSheet.create({
   headerButton: {
     paddingHorizontal: Spacing.three,
   },
-  whiteGlyph: {
-    color: "#FFFFFF",
-    textShadowColor: "rgba(0, 0, 0, 0.45)",
-    textShadowRadius: 2,
-    textShadowOffset: { width: 0, height: 1 },
-  },
-  blackGlyph: {
-    color: "#1F1F1F",
-  },
   buttonPress: {
     flex: 1,
   },
@@ -470,29 +425,6 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.35,
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  promotionCard: {
-    alignItems: "center",
-    gap: Spacing.three,
-    padding: Spacing.four,
-    borderRadius: Spacing.three,
-  },
-  promotionChoices: {
-    flexDirection: "row",
-    gap: Spacing.two,
-    backgroundColor: "transparent",
-  },
-  promotionChoice: {
-    padding: Spacing.two,
-  },
-  promotionGlyph: {
-    fontSize: 40,
-  },
   handleIndicator: {
     backgroundColor: "rgba(127, 127, 127, 0.5)",
     width: 40,
@@ -505,6 +437,10 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 22,
     lineHeight: 28,
+  },
+  reviewButton: {
+    flexDirection: "row",
+    marginTop: Spacing.three,
   },
   sheetButtons: {
     flexDirection: "row",

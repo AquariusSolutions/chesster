@@ -242,3 +242,78 @@ export function chooseMove(state: GameState, difficulty: Difficulty): Move | nul
   }
   return bestMove(state, depth, jitter);
 }
+
+// ---------------------------------------------------------------------------
+// Analysis (game review). Separate from play: it adds a capture-only
+// quiescence search at the leaves, so a score is never taken in the middle of
+// a trade, and it scores every root move exactly rather than pruning them.
+// Play keeps the plain search above so the levels' strength is unchanged.
+// ---------------------------------------------------------------------------
+
+/** Scores at or beyond this are forced mates, not material. */
+export const MATE_THRESHOLD = MATE - 1000;
+
+/** Quiescence plies past the nominal depth; bounds the cost of long trades. */
+const QUIESCE_PLIES = 6;
+
+function quiesce(state: GameState, alpha: number, beta: number, ply: number, left: number): number {
+  const moves = allLegalMoves(state);
+  if (moves.length === 0) return isInCheck(state, state.turn) ? -(MATE - ply) : 0;
+
+  const stand = state.turn === 'w' ? evaluate(state.board) : -evaluate(state.board);
+  if (left === 0 || stand >= beta) return stand;
+  if (stand > alpha) alpha = stand;
+
+  for (const move of ordered(moves.filter((m) => m.captured || m.promotion))) {
+    const score = -quiesce(applyMove(state, move), -beta, -alpha, ply + 1, left - 1);
+    if (score >= beta) return score;
+    if (score > alpha) alpha = score;
+  }
+  return alpha;
+}
+
+function analysisSearch(
+  state: GameState,
+  depth: number,
+  alpha: number,
+  beta: number,
+  ply: number,
+): number {
+  if (depth === 0) return quiesce(state, alpha, beta, ply, QUIESCE_PLIES);
+  const moves = allLegalMoves(state);
+  if (moves.length === 0) return isInCheck(state, state.turn) ? -(MATE - ply) : 0;
+
+  let best = -Infinity;
+  for (const move of ordered(moves)) {
+    const score = -analysisSearch(applyMove(state, move), depth - 1, -beta, -alpha, ply + 1);
+    if (score > best) best = score;
+    if (best > alpha) alpha = best;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+export interface RankedMove {
+  move: Move;
+  /** Centipawns from the side-to-move's point of view. */
+  score: number;
+}
+
+/**
+ * Every legal move in `state` with its score at `depth`, best first. Each root
+ * move gets a full-window search so the scores are exact and comparable — the
+ * review needs the played move's true score, not just a cutoff bound.
+ */
+export function rankMoves(state: GameState, depth: number): RankedMove[] {
+  return ordered(allLegalMoves(state))
+    .map((move) => ({
+      move,
+      score: -analysisSearch(applyMove(state, move), depth - 1, -Infinity, Infinity, 1),
+    }))
+    .sort((a, b) => b.score - a.score);
+}
+
+/** Centipawn value of a piece type, for explanations. */
+export function pieceValue(type: PieceType): number {
+  return PIECE_VALUE[type];
+}

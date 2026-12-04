@@ -1,6 +1,7 @@
 import { persistor, store } from "@/store";
 import { useAppSelector } from "@/store/hooks";
 import { TermsGate } from "@/components/terms-gate";
+import { useNotificationRouting } from "@/hooks/use-push-notifications";
 import { useResolvedScheme } from "@/hooks/use-resolved-scheme";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import {
@@ -47,6 +48,7 @@ function ThemedApp() {
 
 function RootNavigator() {
   const initializing = useAppSelector((s) => s.auth.initializing);
+  useNotificationRouting();
 
   useEffect(() => {
     if (!initializing) SplashScreen.hideAsync();
@@ -69,6 +71,10 @@ function RootNavigator() {
             headerShown: true,
             title: "Terms & Conditions",
           }}
+        />
+        <Stack.Screen
+          name="invite/[code]"
+          options={{ headerShown: true, title: "Invitation" }}
         />
       </Stack>
       {/* Blocking overlay until the current Terms version is accepted. */}
