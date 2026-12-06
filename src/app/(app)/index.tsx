@@ -3,11 +3,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { ChessBoard } from "@/components/chess-board";
 import { LevelSlider } from "@/components/level-slider";
 import { PromotionPicker } from "@/components/promotion-picker";
-import { ACCENT, Segmented } from "@/components/segmented";
+import { Segmented } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BOARD_THEMES } from "@/constants/board-themes";
-import { OnPrimary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Difficulty } from "@/lib/ai";
 import {
@@ -370,17 +370,19 @@ function ActionButton({
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
   return (
     <Pressable style={styles.buttonPress} onPress={onPress} disabled={disabled}>
       {({ pressed }) => (
         <View
           style={[
             styles.button,
+            { backgroundColor: theme.primary },
             pressed && styles.buttonPressed,
             disabled && styles.buttonDisabled,
           ]}
         >
-          <Text style={styles.buttonText}>{label}</Text>
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>{label}</Text>
         </View>
       )}
     </Pressable>
@@ -412,10 +414,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: Spacing.three,
     borderRadius: Spacing.two,
-    backgroundColor: ACCENT,
   },
   buttonText: {
-    color: OnPrimary,
     fontWeight: "700",
     fontSize: 15,
   },

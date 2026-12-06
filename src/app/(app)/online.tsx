@@ -12,7 +12,8 @@ import { Field, PrimaryButton, SecondaryButton } from "@/components/auth-ui";
 import { ThemedText } from "@/components/themed-text";
 import { UsernameEditor } from "@/components/username-editor";
 import { ThemedView } from "@/components/themed-view";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { useInbox, useLobby, useProfile } from "@/hooks/use-online";
 import { useRegisterPush } from "@/hooks/use-push-notifications";
 import {
@@ -428,6 +429,7 @@ function LobbyRow({
   onOpen: () => void;
   onCancel: () => void;
 }) {
+  const theme = useTheme();
   const waiting = entry.status === "waiting";
   const subtitle = waiting
     ? entry.opponentName
@@ -442,7 +444,7 @@ function LobbyRow({
         <View
           style={[
             styles.turnDot,
-            { backgroundColor: entry.yourTurn ? Primary : "transparent" },
+            { backgroundColor: entry.yourTurn ? theme.primary : "transparent" },
           ]}
         />
         <View style={styles.flex}>
@@ -488,7 +490,8 @@ function Message({ text, tone }: { text: string; tone: "error" | "info" }) {
   return (
     <ThemedText
       type="small"
-      style={{ color: tone === "error" ? "#E24242" : Primary }}
+      style={tone === "error" ? { color: "#E24242" } : undefined}
+      themeColor={tone === "error" ? undefined : "primary"}
     >
       {text}
     </ThemedText>
@@ -504,16 +507,18 @@ function SmallButton({
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const theme = useTheme();
   return (
     <Pressable onPress={onPress} disabled={disabled}>
       {({ pressed }) => (
         <View
           style={[
             styles.smallButton,
+            { backgroundColor: theme.primary },
             (pressed || disabled) && styles.dim,
           ]}
         >
-          <ThemedText type="smallBold" style={{ color: OnPrimary }}>
+          <ThemedText type="smallBold" themeColor="onPrimary">
             {label}
           </ThemedText>
         </View>
@@ -582,7 +587,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Spacing.two,
-    backgroundColor: Primary,
   },
   dim: {
     opacity: 0.6,

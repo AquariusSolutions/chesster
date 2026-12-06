@@ -10,7 +10,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useAppSelector } from "@/store/hooks";
 
@@ -48,8 +48,8 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
         {user?.photoURL ? (
           <Image source={{ uri: user.photoURL }} style={styles.avatar} />
         ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <ThemedText style={styles.avatarInitial}>{initial}</ThemedText>
+          <View style={[styles.avatar, styles.avatarFallback, { backgroundColor: theme.primary }]}>
+            <ThemedText themeColor="onPrimary" style={styles.avatarInitial}>{initial}</ThemedText>
           </View>
         )}
         <View style={styles.headerText}>
@@ -136,9 +136,9 @@ export default function DrawerContent(props: DrawerContentComponentProps) {
         />
         <DrawerItem
           label="Create account"
-          labelStyle={styles.accent}
+          labelStyle={[styles.accent, { color: theme.primary }]}
           icon={({ size }) => (
-            <Ionicons name="person-add-outline" size={size} color={OnPrimary} />
+            <Ionicons name="person-add-outline" size={size} color={theme.primary} />
           )}
           onPress={() => goToAuth("/sign-up")}
         />
@@ -164,12 +164,10 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   avatarFallback: {
-    backgroundColor: Primary,
     alignItems: "center",
     justifyContent: "center",
   },
   avatarInitial: {
-    color: OnPrimary,
     fontSize: 22,
     lineHeight: 26,
     textAlign: "center",
@@ -192,6 +190,5 @@ const styles = StyleSheet.create({
     display: "none",
   },
   accent: {
-    color: OnPrimary,
   },
 });

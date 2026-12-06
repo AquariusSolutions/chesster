@@ -1,11 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 /** Accent color used across the app. Now the light-gray brand primary. */
-export const ACCENT = Primary;
-
 /** A labeled segmented control: the active option is filled with the accent. */
 export function Segmented<T extends string>({
   label,
@@ -18,6 +17,7 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
       <ThemedText type="small" themeColor="textSecondary" style={styles.label}>
@@ -33,10 +33,10 @@ export function Segmented<T extends string>({
               onPress={() => onChange(option.value)}
               disabled={active}
             >
-              <View style={[styles.segment, active && styles.segmentActive]}>
+              <View style={[styles.segment, active && [styles.segmentActive, { backgroundColor: theme.primary }]]}>
                 <ThemedText
                   type={active ? "smallBold" : "small"}
-                  style={active ? styles.segmentTextActive : undefined}
+                  style={active ? [styles.segmentTextActive, { color: theme.onPrimary }] : undefined}
                 >
                   {option.label}
                 </ThemedText>
@@ -72,9 +72,7 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two - 3,
   },
   segmentActive: {
-    backgroundColor: ACCENT,
   },
   segmentTextActive: {
-    color: OnPrimary,
   },
 });

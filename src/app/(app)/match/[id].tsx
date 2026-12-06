@@ -14,7 +14,8 @@ import { PromotionPicker } from "@/components/promotion-picker";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BOARD_THEMES } from "@/constants/board-themes";
-import { Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { useMatch } from "@/hooks/use-online";
 import { useRegisterPush } from "@/hooks/use-push-notifications";
 import {
@@ -285,9 +286,10 @@ function PlayerBar({
   rating?: number;
   active: boolean;
 }) {
+  const theme = useTheme();
   return (
     <View style={styles.playerBar}>
-      <View style={[styles.turnDot, { backgroundColor: active ? Primary : "transparent" }]} />
+      <View style={[styles.turnDot, { backgroundColor: active ? theme.primary : "transparent" }]} />
       <ThemedText type="smallBold" numberOfLines={1} style={styles.flex}>
         {name}
       </ThemedText>

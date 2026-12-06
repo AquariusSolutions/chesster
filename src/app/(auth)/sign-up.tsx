@@ -6,11 +6,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Field, GoogleButton, PrimaryButton } from "@/components/auth-ui";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { OnPrimary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { emailSignUpRequested, googleSignInRequested } from "@/store/authSlice";
 
 export default function SignUpScreen() {
+  const theme = useTheme();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const status = useAppSelector((s) => s.auth.status);
@@ -127,7 +129,7 @@ export default function SignUpScreen() {
               <Link
                 href="/sign-in"
                 replace
-                style={[styles.link, { color: OnPrimary }]}
+                style={[styles.link, { color: theme.primary }]}
               >
                 Sign in
               </Link>

@@ -15,7 +15,7 @@ import { ChessBoard } from "@/components/chess-board";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { BOARD_THEMES } from "@/constants/board-themes";
-import { Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { findKing, getStatus, PieceColor, PlayedMove, replayMoves } from "@/lib/chess";
 import { loadAnalysis, loadGame, saveAnalysis, toPlayedMove } from "@/lib/realtime-db";
@@ -224,7 +224,7 @@ export default function ReviewScreen() {
                   ) : null}
                   {review.best ? (
                     <Pressable onPress={() => setShowBest((v) => !v)} hitSlop={8}>
-                      <ThemedText type="smallBold" style={{ color: Primary }}>
+                      <ThemedText type="smallBold" themeColor="primary">
                         {showBest ? "Back to the game" : `Show ${review.bestSan} on the board`}
                       </ThemedText>
                     </Pressable>
@@ -250,7 +250,7 @@ export default function ReviewScreen() {
                 Analysing… {Math.round(progress * 100)}%
               </ThemedText>
               <View style={styles.progressTrack}>
-                <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+                <View style={[styles.progressFill, { backgroundColor: theme.primary, width: `${progress * 100}%` }]} />
               </View>
             </ThemedView>
           ) : (
@@ -383,7 +383,6 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: 6,
-    backgroundColor: Primary,
   },
   moveList: {
     flexDirection: "row",

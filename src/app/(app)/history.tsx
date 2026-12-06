@@ -12,7 +12,7 @@ import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeabl
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { levelLabel, normalizeLevel } from "@/lib/ai";
 import {
   computeChessIq,
@@ -29,7 +29,7 @@ const OUTCOME_LABEL: Record<Outcome, { text: string; color: string }> = {
   win: { text: "Win", color: "#2E9E5B" },
   loss: { text: "Loss", color: "#E24242" },
   draw: { text: "Draw", color: "#8894A3" },
-  playing: { text: "Playing", color: "#208AEF" },
+  playing: { text: "Playing", color: "#2b5fd6" },
 };
 
 function outcome(game: SavedGame): { text: string; color: string } {
@@ -166,7 +166,7 @@ function SummaryHeader({
         <ThemedText type="small" themeColor="textSecondary">
           Chess IQ
         </ThemedText>
-        <ThemedText style={[styles.iqValue, { color: Primary }]}>
+        <ThemedText themeColor="gold" style={styles.iqValue}>
           {iq.score ?? "—"}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">

@@ -2,7 +2,8 @@ import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 const PACKAGE = "com.aquariussolutions.chesster";
 const HOST = "chesster.aquariussolutions.com.do";
@@ -31,6 +32,7 @@ const isAndroidBrowser = () =>
  * install it from Google Play. Inside the app this renders nothing.
  */
 export function GetAppBanner({ code }: { code: string }) {
+  const theme = useTheme();
   if (Platform.OS !== "web") return null;
   const android = isAndroidBrowser();
 
@@ -45,12 +47,12 @@ export function GetAppBanner({ code }: { code: string }) {
       <View style={styles.buttons}>
         {android ? (
           <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.dim]}
+            style={({ pressed }) => [styles.button, { backgroundColor: theme.primary }, pressed && styles.dim]}
             onPress={() => {
               window.location.href = intentUrl(code);
             }}
           >
-            <ThemedText type="smallBold" style={{ color: OnPrimary }}>
+            <ThemedText type="smallBold" themeColor="onPrimary">
               Open in app
             </ThemedText>
           </Pressable>
@@ -58,12 +60,13 @@ export function GetAppBanner({ code }: { code: string }) {
         <Pressable
           style={({ pressed }) => [
             styles.button,
-            android && styles.secondary,
+            { backgroundColor: theme.primary },
+            android && [styles.secondary, { borderColor: theme.primary }],
             pressed && styles.dim,
           ]}
           onPress={() => Linking.openURL(playStoreUrl(code))}
         >
-          <ThemedText type="smallBold" style={android ? undefined : { color: OnPrimary }}>
+          <ThemedText type="smallBold" themeColor={android ? undefined : "onPrimary"}>
             Get it on Google Play
           </ThemedText>
         </Pressable>
@@ -95,12 +98,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two + 2,
     borderRadius: Spacing.two,
-    backgroundColor: Primary,
   },
   secondary: {
     backgroundColor: "transparent",
     borderWidth: 1,
-    borderColor: Primary,
   },
   dim: {
     opacity: 0.6,

@@ -11,7 +11,7 @@ import {
 
 import { AvatarPicker } from "@/components/avatar-picker";
 import { Field, PrimaryButton } from "@/components/auth-ui";
-import { ACCENT, Segmented } from "@/components/segmented";
+import { Segmented } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { UsernameEditor } from "@/components/username-editor";
@@ -19,7 +19,8 @@ import {
   BOARD_THEME_OPTIONS,
   BOARD_THEMES,
 } from "@/constants/board-themes";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { useProfile } from "@/hooks/use-online";
 import {
   avatarRemoveRequested,
@@ -51,6 +52,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
 ];
 
 export default function ProfileScreen() {
+  const theme = useTheme();
   const dispatch = useAppDispatch();
   const user = useAppSelector((s) => s.auth.user);
   const photoUpdating = useAppSelector((s) => s.auth.photoUpdating);
@@ -175,7 +177,7 @@ export default function ProfileScreen() {
                   style={styles.boardOption}
                   onPress={() => dispatch(setBoardTheme(option.value))}
                 >
-                  <View style={[styles.swatch, active && styles.swatchActive]}>
+                  <View style={[styles.swatch, active && [styles.swatchActive, { borderColor: theme.primary }]]}>
                     <View style={styles.swatchRow}>
                       <View style={[styles.cell, { backgroundColor: p.light }]} />
                       <View style={[styles.cell, { backgroundColor: p.dark }]} />
@@ -221,9 +223,9 @@ export default function ProfileScreen() {
               <Pressable
                 onPress={() => setEditingName((v) => !v)}
                 disabled={profile === undefined}
-                style={({ pressed }) => [styles.changeButton, pressed && styles.dim]}
+                style={({ pressed }) => [styles.changeButton, { backgroundColor: theme.primary }, pressed && styles.dim]}
               >
-                <ThemedText type="smallBold" style={{ color: OnPrimary }}>
+                <ThemedText type="smallBold" themeColor="onPrimary">
                   {editingName ? "Close" : profile?.username ? "Change" : "Set"}
                 </ThemedText>
               </Pressable>
@@ -327,7 +329,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: Spacing.two,
-    backgroundColor: Primary,
   },
   container: {
     flex: 1,
@@ -410,7 +411,6 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   swatchActive: {
-    borderColor: ACCENT,
   },
   swatchRow: {
     flexDirection: "row",

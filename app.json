@@ -16,7 +16,7 @@
       "package": "com.aquariussolutions.chesster",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#1A2842",
+        "backgroundColor": "#151b2e",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#05060f",
+          "backgroundColor": "#0b0c0f",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
@@ -94,7 +94,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#22d3ee"
+          "color": "#cfe1e3"
         }
       ]
     ],

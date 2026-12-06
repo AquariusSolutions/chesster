@@ -10,9 +10,8 @@ import { useCallback, useRef } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ACCENT } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
-import { OnPrimary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 const AVATAR_SIZE = 96;
@@ -70,7 +69,7 @@ export function AvatarPicker({
       >
         {({ pressed }) => (
           <View style={[styles.avatarWrap, pressed && styles.avatarPressed]}>
-            <View style={[styles.ring, { borderColor: ACCENT }]}>
+            <View style={[styles.ring, { borderColor: theme.primary }]}>
               {photoURL ? (
                 <Image source={{ uri: photoURL }} style={styles.avatar} />
               ) : (
@@ -80,17 +79,17 @@ export function AvatarPicker({
               )}
               {updating ? (
                 <View style={[styles.avatar, styles.overlay]}>
-                  <ActivityIndicator color={OnPrimary} />
+                  <ActivityIndicator color={theme.onPrimary} />
                 </View>
               ) : null}
             </View>
             <View
               style={[
                 styles.badge,
-                { backgroundColor: ACCENT, borderColor: theme.background },
+                { backgroundColor: theme.primary, borderColor: theme.background },
               ]}
             >
-              <Ionicons name="camera" size={16} color={OnPrimary} />
+              <Ionicons name="camera" size={16} color={theme.onPrimary} />
             </View>
           </View>
         )}

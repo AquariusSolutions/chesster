@@ -1,9 +1,9 @@
 import { Host, Slider } from "@expo/ui";
 import { StyleSheet, View } from "react-native";
 
-import { ACCENT } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { Difficulty, levelLabel, MAX_LEVEL, MIN_LEVEL } from "@/lib/ai";
 
 /**
@@ -19,6 +19,7 @@ export function LevelSlider({
   value: Difficulty;
   onChange: (value: Difficulty) => void;
 }) {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.header}>
@@ -29,7 +30,7 @@ export function LevelSlider({
           {levelLabel(value)} · {value}
         </ThemedText>
       </View>
-      <Host useViewportSizeMeasurement seedColor={ACCENT} style={styles.host}>
+      <Host useViewportSizeMeasurement seedColor={theme.primary} style={styles.host}>
         <Slider
           value={value}
           min={MIN_LEVEL}

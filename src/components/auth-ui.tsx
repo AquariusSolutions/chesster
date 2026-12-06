@@ -10,11 +10,8 @@ import {
 } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-
-/** Accent color used across the app. Now the light-gray brand primary. */
-export const ACCENT = Primary;
 
 export function Field({
   label,
@@ -49,6 +46,7 @@ export function PrimaryButton({
   disabled?: boolean;
   loading?: boolean;
 }) {
+  const theme = useTheme();
   return (
     <Pressable
       style={styles.pressFull}
@@ -59,14 +57,15 @@ export function PrimaryButton({
         <View
           style={[
             styles.primary,
+            { backgroundColor: theme.primary },
             (pressed || loading) && styles.dim,
             disabled && styles.disabled,
           ]}
         >
           {loading ? (
-            <ActivityIndicator color={OnPrimary} />
+            <ActivityIndicator color={theme.onPrimary} />
           ) : (
-            <Text style={styles.primaryText}>{label}</Text>
+            <Text style={[styles.primaryText, { color: theme.onPrimary }]}>{label}</Text>
           )}
         </View>
       )}
@@ -165,10 +164,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 50,
     borderRadius: Spacing.two,
-    backgroundColor: ACCENT,
   },
   primaryText: {
-    color: OnPrimary,
     fontWeight: "700",
     fontSize: 16,
   },

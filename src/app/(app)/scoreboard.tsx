@@ -8,7 +8,8 @@ import { SecondaryButton } from "@/components/auth-ui";
 import { Segmented } from "@/components/segmented";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { OnPrimary, Primary, Spacing } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { Period, periodKey, periodLabel } from "@/lib/periods";
 import { ScoreEntry, subscribeMyScore, subscribeScoreboard } from "@/lib/scoreboard";
 import { useAppSelector } from "@/store/hooks";
@@ -97,7 +98,7 @@ export default function ScoreboardScreen() {
               </ThemedText>
               {leader ? (
                 <>
-                  <ThemedText style={[styles.heroScore, { color: Primary }]}>
+                  <ThemedText themeColor="gold" style={styles.heroScore}>
                     {leader.score.toLocaleString()}
                   </ThemedText>
                   <View style={styles.heroName}>
@@ -162,9 +163,10 @@ export default function ScoreboardScreen() {
 }
 
 function Row({ entry, rank, isMe }: { entry: ScoreEntry; rank: number; isMe: boolean }) {
+  const theme = useTheme();
   const medal = MEDALS[rank - 1];
   return (
-    <ThemedView type="backgroundElement" style={[styles.row, isMe && styles.rowMine]}>
+    <ThemedView type="backgroundElement" style={[styles.row, isMe && [styles.rowMine, { borderColor: theme.primary }]]}>
       <ThemedText type="smallBold" style={[styles.rank, medal ? { color: medal } : null]}>
         {rank}
       </ThemedText>
@@ -184,13 +186,14 @@ function Row({ entry, rank, isMe }: { entry: ScoreEntry; rank: number; isMe: boo
 }
 
 function Avatar({ entry, size }: { entry: ScoreEntry; size: number }) {
+  const theme = useTheme();
   const style = { width: size, height: size, borderRadius: size / 2 };
   if (entry.photoURL) {
     return <Image source={{ uri: entry.photoURL }} style={style} contentFit="cover" />;
   }
   return (
-    <View style={[style, styles.initial]}>
-      <ThemedText type="smallBold" style={{ color: OnPrimary }}>
+    <View style={[style, styles.initial, { backgroundColor: theme.primary }]}>
+      <ThemedText type="smallBold" themeColor="onPrimary">
         {entry.name.charAt(0).toUpperCase()}
       </ThemedText>
     </View>
@@ -248,7 +251,6 @@ const styles = StyleSheet.create({
   },
   rowMine: {
     borderWidth: 1,
-    borderColor: Primary,
   },
   rank: {
     width: 24,
@@ -260,7 +262,6 @@ const styles = StyleSheet.create({
   initial: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: Primary,
   },
   card: {
     padding: Spacing.three,
