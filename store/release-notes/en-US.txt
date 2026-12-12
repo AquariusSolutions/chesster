@@ -1,5 +1,1 @@
-Welcome to Chesster — the app to sharpen your chess.
-
-Solve puzzles, review your solving history, and track your progress. Sign in with Google to keep everything in sync.
-
-Our first release. Thanks for playing!
+New look: Chesster now wears the Aquarius Solutions colors (pearl gray, gold and royal blue) with a new pearl-and-gold pawn icon.

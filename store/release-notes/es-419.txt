@@ -1,5 +1,1 @@
-Te damos la bienvenida a Chesster: la app para mejorar tu ajedrez.
-
-Resuelve problemas, consulta tu historial de soluciones y sigue tu progreso. Inicia sesión con Google para mantener todo sincronizado.
-
-Nuestra primera versión. ¡Gracias por jugar!
+Nuevo diseño: Chesster ahora luce los colores de Aquarius Solutions (gris perla, dorado y azul real) con un nuevo ícono de peón perla y dorado.
