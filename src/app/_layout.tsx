@@ -10,6 +10,7 @@ import {
   Stack,
   ThemeProvider,
 } from "expo-router";
+import Head from "expo-router/head";
 import * as SplashScreen from "expo-splash-screen";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
@@ -26,6 +27,10 @@ WebBrowser.maybeCompleteAuthSession();
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Web: the tab / installed-app title. Native ignores it. */}
+      <Head>
+        <title>Chesster</title>
+      </Head>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <ThemedApp />
