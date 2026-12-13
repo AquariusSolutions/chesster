@@ -1,0 +1,8 @@
+# React Native native modules expect a flat node_modules (Expo's default for pnpm).
+nodeLinker: hoisted
+
+# Dependencies allowed to run install scripts (they all ran under npm before).
+allowBuilds:
+  "@firebase/util": true
+  protobufjs: true
+  unrs-resolver: true
